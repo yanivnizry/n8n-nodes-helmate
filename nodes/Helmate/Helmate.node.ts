@@ -107,57 +107,75 @@ export class Helmate implements INodeType {
 				displayOptions: { show: { resource: ['expense'], operation: ['create'] } },
 			},
 			{
-				displayName: 'Description',
-				name: 'description',
-				type: 'string',
-				default: '',
+				displayName: 'Additional Fields',
+				name: 'expenseAdditionalFields',
+				type: 'collection',
+				placeholder: 'Add Field',
+				default: {},
 				displayOptions: { show: { resource: ['expense'], operation: ['create'] } },
+				options: [
+					{
+						displayName: 'Date',
+						name: 'date',
+						type: 'string',
+						default: '',
+						placeholder: 'YYYY-MM-DD',
+					},
+					{
+						displayName: 'Description',
+						name: 'description',
+						type: 'string',
+						default: '',
+					},
+					{
+						displayName: 'Vendor Name',
+						name: 'vendorName',
+						type: 'string',
+						default: '',
+					},
+				],
 			},
 			{
-				displayName: 'Date',
-				name: 'date',
-				type: 'string',
-				default: '',
-				placeholder: 'YYYY-MM-DD',
-				displayOptions: {
-					show: { resource: ['expense', 'workDiary'], operation: ['create'] },
-				},
-			},
-			{
-				displayName: 'Vendor Name',
-				name: 'vendorName',
-				type: 'string',
-				default: '',
-				displayOptions: { show: { resource: ['expense'], operation: ['create'] } },
-			},
-			{
-				displayName: 'Notes',
-				name: 'notes',
-				type: 'string',
-				typeOptions: { rows: 3 },
-				default: '',
+				displayName: 'Additional Fields',
+				name: 'workDiaryAdditionalFields',
+				type: 'collection',
+				placeholder: 'Add Field',
+				default: {},
 				displayOptions: { show: { resource: ['workDiary'], operation: ['create'] } },
-			},
-			{
-				displayName: 'Location',
-				name: 'location',
-				type: 'string',
-				default: '',
-				displayOptions: { show: { resource: ['workDiary'], operation: ['create'] } },
-			},
-			{
-				displayName: 'Weather',
-				name: 'weather',
-				type: 'string',
-				default: '',
-				displayOptions: { show: { resource: ['workDiary'], operation: ['create'] } },
-			},
-			{
-				displayName: 'Workers',
-				name: 'workers',
-				type: 'string',
-				default: '',
-				displayOptions: { show: { resource: ['workDiary'], operation: ['create'] } },
+				options: [
+					{
+						displayName: 'Date',
+						name: 'date',
+						type: 'string',
+						default: '',
+						placeholder: 'YYYY-MM-DD',
+					},
+					{
+						displayName: 'Location',
+						name: 'location',
+						type: 'string',
+						default: '',
+					},
+					{
+						displayName: 'Notes',
+						name: 'notes',
+						type: 'string',
+						typeOptions: { rows: 3 },
+						default: '',
+					},
+					{
+						displayName: 'Weather',
+						name: 'weather',
+						type: 'string',
+						default: '',
+					},
+					{
+						displayName: 'Workers',
+						name: 'workers',
+						type: 'string',
+						default: '',
+					},
+				],
 			},
 		],
 	};
@@ -202,9 +220,14 @@ export class Helmate implements INodeType {
 				} else if (resource === 'expense' && operation === 'create') {
 					const projectId = this.getNodeParameter('projectId', i) as string;
 					const amount = this.getNodeParameter('amount', i) as number;
-					const description = this.getNodeParameter('description', i) as string;
-					const date = this.getNodeParameter('date', i) as string;
-					const vendorName = this.getNodeParameter('vendorName', i) as string;
+					const extra = this.getNodeParameter('expenseAdditionalFields', i, {}) as {
+						description?: string;
+						date?: string;
+						vendorName?: string;
+					};
+					const description = extra.description || '';
+					const date = extra.date || '';
+					const vendorName = extra.vendorName || '';
 					const body: Record<string, unknown> = { amount };
 					if (description) body.description = description;
 					if (date) body.date = date;
@@ -229,11 +252,18 @@ export class Helmate implements INodeType {
 					continue;
 				} else if (resource === 'workDiary' && operation === 'create') {
 					const projectId = this.getNodeParameter('projectId', i) as string;
-					const notes = this.getNodeParameter('notes', i) as string;
-					const date = this.getNodeParameter('date', i) as string;
-					const location = this.getNodeParameter('location', i) as string;
-					const weather = this.getNodeParameter('weather', i) as string;
-					const workers = this.getNodeParameter('workers', i) as string;
+					const extra = this.getNodeParameter('workDiaryAdditionalFields', i, {}) as {
+						notes?: string;
+						date?: string;
+						location?: string;
+						weather?: string;
+						workers?: string;
+					};
+					const notes = extra.notes || '';
+					const date = extra.date || '';
+					const location = extra.location || '';
+					const weather = extra.weather || '';
+					const workers = extra.workers || '';
 					const body: Record<string, unknown> = {};
 					if (notes) body.notes = notes;
 					if (date) body.date = date;
